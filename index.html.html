@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>سامانه مجوز کار | بسپار پلاستیکس</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2e57">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مجوز کار">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --navy:#0a2e57;
+    --blue:#1565c0;
+    --blue-light:#3d8bdc;
+    --blue-pale:#eaf2fc;
+    --blue-pale2:#dbe9fb;
+    --bg:#eef2f7;
+    --panel:#ffffff;
+    --line:#dfe6ee;
+    --text:#1c2733;
+    --muted:#73818f;
+    --accent2:#1faa78;
+    --danger:#d8453a;
+    --gold:#e0a420;
+    --font: "Calibri","Segoe UI","Vazirmatn","Tahoma",sans-serif;
+    --device-w:428px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:var(--font); background:var(--bg); color:var(--text);
+    min-height:100vh;
+  }
+
+  /* ===== DEVICE SHELL ===== */
+  .shell{max-width:var(--device-w);margin:0 auto;min-height:100vh;background:var(--bg);position:relative;
+    box-shadow:0 0 40px rgba(10,46,87,.12);}
+  .app{padding:0 12px 86px;}
+
+  /* ===== LOGIN ===== */
+  .login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:
+     linear-gradient(165deg,var(--navy) 0%, var(--blue) 60%, var(--blue-light) 100%);padding:22px;}
+  .login-box{background:#fff;border-radius:18px;width:100%;padding:26px 22px 22px;box-shadow:0 20px 60px rgba(10,46,87,.35);}
+  .login-logos{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .login-logos img{height:30px;object-fit:contain;}
+  .login-logos .sep{width:1px;height:24px;background:var(--line);}
+  .login-box h2{text-align:center;font-size:16px;margin:0 0 4px;color:var(--navy);}
+  .login-box p.sub{text-align:center;color:var(--muted);font-size:12px;margin:0 0 20px;}
+  .login-box label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px;font-weight:600;}
+  .login-box select, .login-box input{
+    width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-family:var(--font);font-size:14px;margin-bottom:14px;background:#fbfdff;
+  }
+  .login-box button{width:100%;background:var(--blue);color:#fff;border:none;border-radius:9px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:var(--font);}
+  .login-box button:active{background:var(--navy);}
+  .login-err{background:#fdeceb;color:var(--danger);font-size:12px;border-radius:8px;padding:8px 10px;margin-bottom:12px;display:none;}
+  .login-hint{margin-top:16px;background:var(--blue-pale);border-radius:10px;padding:10px 12px;font-size:10.5px;color:var(--navy);line-height:2;}
+  .login-hint b{display:block;margin-bottom:3px;}
+
+  /* ===== PUSH NOTIFICATION BANNER ===== */
+  .push-banner{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--navy),var(--blue));
+    color:#fff;border-radius:12px;padding:11px 13px;margin:10px 0;box-shadow:0 3px 10px rgba(10,46,87,.18);}
+  .push-banner .pb-ic{font-size:20px;flex-shrink:0;}
+  .push-banner .pb-txt{flex:1;font-size:11.5px;line-height:1.6;}
+  .push-banner .pb-txt b{display:block;font-size:12.5px;margin-bottom:2px;}
+  .push-banner button{background:#fff;color:var(--navy);border:none;border-radius:8px;padding:7px 12px;font-size:11.5px;
+    font-weight:700;cursor:pointer;font-family:var(--font);flex-shrink:0;}
+  .push-banner .pb-close{background:transparent;color:#fff;font-size:16px;padding:0 4px;font-weight:400;opacity:.8;}
+  .push-status{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);margin:4px 0 0;}
+  .push-status .dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+  .push-status .dot.off{background:var(--muted);}
+
+  /* ===== HEADER ===== */
+  header.top{
+    background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;
+    padding:10px 12px;box-shadow:0 2px 8px rgba(10,46,87,.05);
+  }
+  .brand-row{display:flex;align-items:center;justify-content:space-between;}
+  .brand-row .logos{display:flex;align-items:center;gap:8px;}
+  .brand-row .logos img{height:22px;object-fit:contain;}
+  .brand-row .logos .divider{width:1px;height:18px;background:var(--line);}
+  .brand-row .titles{display:none;}
+  .user-chip{display:flex;align-items:center;gap:6px;background:var(--blue-pale);border-radius:20px;padding:4px 10px 4px 5px;font-size:11.5px;color:var(--navy);font-weight:600;}
+  .user-chip .av{width:21px;height:21px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;}
+  .logout-btn{background:transparent;border:none;color:var(--muted);font-size:11px;cursor:pointer;font-family:var(--font);padding:4px;}
+  .header-sub{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+  .page-title{font-size:14.5px;font-weight:700;color:var(--navy);}
+
+  /* ===== BOTTOM NAV ===== */
+  nav.bottom-nav{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--device-w);
+    background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;
+    box-shadow:0 -2px 12px rgba(10,46,87,.08);
+  }
+  nav.bottom-nav button{
+    flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:8px 2px 9px;color:var(--muted);font-family:var(--font);cursor:pointer;position:relative;
+  }
+  nav.bottom-nav button .ic{font-size:18px;}
+  nav.bottom-nav button .lb{font-size:9.5px;font-weight:600;}
+  nav.bottom-nav button.active{color:var(--blue);}
+  nav.bottom-nav button.active .ic{transform:translateY(-1px);}
+  nav.bottom-nav .nbadge{position:absolute;top:3px;right:24%;background:var(--gold);color:#fff;border-radius:20px;font-size:9px;min-width:15px;height:15px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 3px;}
+
+  /* ===== CARDS ===== */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 4px rgba(10,46,87,.04);}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .type-card{
+    background:#fbfdff;border:1px solid var(--line);border-radius:13px;padding:13px 12px;cursor:pointer;transition:.15s;position:relative;overflow:hidden;
+  }
+  .type-card:active{transform:scale(.97);}
+  .type-card .icon{font-size:22px;margin-bottom:6px;}
+  .type-card h3{margin:0 0 3px;font-size:13.5px;color:var(--navy);}
+  .type-card p{margin:0;color:var(--muted);font-size:10.8px;line-height:1.6;}
+  .type-card .stripe{position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;}
+
+  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600;}
+  input[type=text],input[type=number],textarea,input[type=datetime-local]{
+    width:100%;background:#fbfdff;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px;font-family:var(--font);font-size:13.5px;
+  }
+  textarea{min-height:56px;resize:vertical;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .approver-row{display:flex;gap:8px;align-items:center;background:#fbfdff;border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:7px;}
+  .approver-row select{border:none;background:transparent;padding:4px;flex:1;font-family:var(--font);font-size:13px;}
+  .approver-row button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:14px;}
+  .btn{background:var(--blue);color:#fff;border:none;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:var(--font);font-size:13px;}
+  .btn:active{background:var(--navy);}
+  .btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--line);}
+  .btn.ghost{background:transparent;border:1px dashed var(--line);color:var(--muted);width:100%;padding:8px;font-size:12.5px;}
+  .btn.small{padding:7px 12px;font-size:12px;}
+  .btn.danger{background:var(--danger);color:#fff;}
+  .btn.green{background:var(--accent2);color:#fff;}
+  .btn.gold{background:var(--gold);color:#fff;}
+  .btn.block{width:100%;}
+
+  /* task type chips (hot work) */
+  .chip-select{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;}
+  .chip-opt{border:1px solid var(--line);background:#fbfdff;border-radius:20px;padding:6px 13px;font-size:12px;color:var(--text);cursor:pointer;}
+  .chip-opt.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;}
+
+  /* ===== ACCORDION CHECKLIST SECTIONS ===== */
+  .acc{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden;background:#fff;}
+  .acc-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;cursor:pointer;background:#fbfdff;}
+  .acc-head .ttl{display:flex;align-items:center;gap:8px;font-size:12.8px;font-weight:700;color:var(--navy);}
+  .acc-head .ttl .ic{font-size:15px;}
+  .acc-head .meta{display:flex;align-items:center;gap:8px;}
+  .acc-count{font-size:10.5px;background:var(--blue-pale);color:var(--blue);border-radius:20px;padding:2px 8px;font-weight:700;}
+  .acc-count.full{background:#e3f7ee;color:var(--accent2);}
+  .acc-chev{font-size:11px;color:var(--muted);transition:.2s;}
+  .acc.open .acc-chev{transform:rotate(180deg);}
+  .acc-body{display:none;padding:4px 11px 12px;}
+  .acc.open .acc-body{display:block;}
+  .chk-item{display:flex;align-items:flex-start;gap:9px;padding:8px 2px;border-bottom:1px solid #f0f3f7;font-size:12.3px;line-height:1.6;}
+  .chk-item:last-child{border-bottom:none;}
+  .chk-item input{margin-top:2px;width:16px;height:16px;flex-shrink:0;accent-color:var(--blue);}
+  .chk-item .opt{font-size:10.5px;color:#a3aebb;display:block;}
+  .field-note{background:var(--blue-pale);border-radius:9px;padding:9px 11px;font-size:11.3px;color:var(--navy);line-height:1.8;margin-top:8px;}
+  .field-note b{display:block;margin-bottom:2px;}
+
+  .permit{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 10px;}
+  .permit .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;}
+  .permit .meta{color:var(--muted);font-size:11px;margin-top:3px;line-height:1.7;}
+  .status{font-size:10.5px;padding:3px 9px;border-radius:20px;font-weight:700;white-space:nowrap;}
+  .status.pending{background:#fdf3dc;color:#b9821a;}
+  .status.approved{background:#e3f7ee;color:var(--accent2);}
+  .status.rejected{background:#fdeceb;color:var(--danger);}
+  .status.done{background:var(--blue-pale);color:var(--blue);}
+  .progress-wrap{margin-top:9px;}
+  .progress-bar{background:var(--blue-pale2);height:6px;border-radius:6px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent2);transition:.3s;}
+  .progress-label{font-size:10.8px;color:var(--muted);margin-top:5px;}
+  .approvers-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .chip{font-size:10.8px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);display:flex;align-items:center;gap:4px;}
+  .chip.yes{border-color:var(--accent2);color:var(--accent2);}
+  .chip.no{border-color:var(--danger);color:var(--danger);}
+  .chip.wait{color:var(--muted);}
+  .actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;}
+  .actions .btn{flex:1;min-width:fit-content;}
+  .empty{text-align:center;color:var(--muted);padding:36px 10px;font-size:13px;}
+  .empty .e-icon{font-size:28px;margin-bottom:8px;}
+  .notif{display:flex;gap:9px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line);}
+  .notif:last-child{border-bottom:none;}
+  .notif .dot{width:7px;height:7px;border-radius:50%;background:var(--blue);margin-top:6px;flex-shrink:0;}
+  .notif.read .dot{background:var(--line);}
+  .notif b{font-size:12.5px;color:var(--navy);}
+  .notif p{margin:2px 0 0;color:var(--muted);font-size:11.3px;}
+  .notif time{color:var(--muted);font-size:10px;white-space:nowrap;}
+  .pill{font-size:10.5px;background:var(--blue-pale);border:1px solid var(--line);border-radius:7px;padding:5px 8px;color:var(--navy);}
+  .section-title{font-size:13px;color:var(--blue);margin:0 0 9px;font-weight:700;}
+  .modal-bg{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;}
+  .modal{background:var(--panel);border-radius:18px 18px 0 0;padding:20px 18px;max-width:var(--device-w);width:100%;max-height:85vh;overflow:auto;}
+  .field-required{color:var(--danger);}
+  ::placeholder{color:#a3aebb;}
+  .steps{display:flex;align-items:center;gap:6px;margin:10px 0 4px;}
+  .steps .sdot{flex:1;height:4px;border-radius:3px;background:var(--line);}
+  .steps .sdot.on{background:var(--blue);}
+
+  /* ===== PRINT / DOWNLOAD VIEW ===== */
+  .print-sheet{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    .print-sheet, .print-sheet *{visibility:visible;}
+    .print-sheet{display:block !important;position:absolute;top:0;left:0;width:100%;padding:20px;font-family:var(--font);}
+  }
+  .print-sheet .ps-header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--blue);padding-bottom:10px;margin-bottom:16px;}
+  .print-sheet .ps-header img{height:36px;}
+  .print-sheet h2{color:var(--navy);font-size:18px;margin:10px 0 2px;}
+  .print-sheet table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px;}
+  .print-sheet td,.print-sheet th{border:1px solid #cfd8e3;padding:7px 9px;text-align:right;}
+  .print-sheet th{background:var(--blue-pale);color:var(--navy);}
+  .print-sheet .sign-row{display:flex;justify-content:space-between;margin-top:30px;}
+  .print-sheet .sign-box{width:45%;border-top:1px solid #999;padding-top:6px;font-size:12px;color:#444;text-align:center;}
+
+  @media (min-width:480px){
+    body{background:#c7d2df;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div id="root">در حال بارگذاری…</div>
+</div>
+<div id="print-sheet" class="print-sheet"></div>
+
+<script>
+const LOGO_BASPAR = "data:image/jpeg;base64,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";
+const LOGO_HSE = "data:image/png;base64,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";
+
+const USERS = [
+  {username:'nemati',     password:'1234', name:'محمدرضا نعمتی',  role:'مسئول زیرساخت'},
+  {username:'golpour',    password:'1234', name:'فاطمه گلپور',    role:'مدیر کنترل کیفیت'},
+  {username:'habibi',     password:'1234', name:'فاطمه حبیبی',    role:'مسئول HSE'},
+  {username:'fallahpour', password:'1234', name:'مرتضی فلاح‌پور', role:'مدیر کارخانه'},
+];
+const PEOPLE = USERS.map(u=>u.name);
+
+/* Shared food/production safety section — appears identically in every source sheet */
+const FOOD_SAFETY_SECTION = {
+  key:'food', icon:'🧤', title:'ایمنی مواد غذایی و تولید',
+  items:[
+    'از کلاه محافظ مو در سالن‌های تولید و انبارها استفاده شود',
+    'استفاده از زیورآلات و ساعت در سالن‌های تولید و انبارها ممنوع است',
+    'قبل از ورود به سالن تولید دست‌ها شسته و ضدعفونی شوند',
+    'خوردن و آشامیدن در سالن‌های تولید و انبارها ممنوع است',
+    'هنگام سرفه و عطسه از دستمال کاغذی استفاده شود',
+    'از نزدیک شدن به دستگاه‌های در حال تولید خودداری شود',
+    'از دست زدن به تجهیزات و ابزارآلات سالن تولید خودداری شود',
+    'استفاده از بلوز آستین‌کوتاه ممنوع است (از روپوش یکبارمصرف استفاده شود)',
+  ]
+};
+
+const PERMIT_TYPES = [
+  {
+    id:'hot', name:'کار گرم', icon:'🔥', color:'#d8453a',
+    desc:'جوشکاری، برشکاری، سنگ‌زنی و هر فعالیت جرقه‌زا یا شعله‌باز',
+    fields:[
+      {key:'personnel', label:'نام افراد انجام‌دهنده کار', placeholder:'نام کارمند / پیمانکار'},
+      {key:'fireWatcher', label:'ناظر اطفاء حریق (نام)', placeholder:'در صورت نیاز به ناظر تمدیدشده'},
+      {key:'fireWatchHours', label:'مدت زمان نظارت تمدیدشده (ساعت)', placeholder:'مثلاً ۲', type:'number'},
+    ],
+    taskTypes:['برشکاری','جوشکاری','لحیم‌کاری سخت','آسیاب/سنگ‌زنی','لحیم‌کاری نرم','سایر'],
+    sections:[
+      {key:'prep', icon:'🧯', title:'بررسی و آماده‌سازی پیش از کار', items:[
+        'بررسی عملیات/وظایف و صدور دستورالعمل موقت مدیریت تغییر (در صورت لزوم)',
+        'بررسی و صدور مجوزهای کار یا مجوزهای برش خط (در صورت لزوم)',
+        'آماده و عملیاتی بودن اسپرینکلر، شلنگ‌ها و کپسول‌های آتش‌نشانی',
+        'سالم بودن و ایمن‌سازی تجهیزات کار گرم',
+        'بررسی وجود گاز یا بخار قابل‌اشتعال در محل',
+        'اطمینان از تهویه مناسب در محیط‌های بسته',
+      ]},
+      {key:'area', icon:'📏', title:'محدوده ۱۱ متری (۳۵ فوتی) محل کار', items:[
+        'کف سالن از مواد قابل‌اشتعال جارو و تمیز شده باشد',
+        'مایعات/مواد قابل‌احتراق، گرد و غبار و رسوبات روغنی حذف شده باشند',
+        'کف اشتعال‌پذیر خیس یا با شن مرطوب/فلز/سپر نسوز پوشانده شده باشد',
+        'مواد قابل‌احتراق برداشته یا با برزنت/سپر فلزی محافظت شده باشند',
+        'تمام منافذ دیوار و کف پوشانده شده باشد',
+        'برزنت نسوز زیر محل کار برای جمع‌آوری جرقه آویزان شده باشد',
+      ]},
+      {key:'enclosed', icon:'🚪', title:'کار روی دیوار، سقف یا تجهیزات محصور', items:[
+        'ساخت‌وساز غیرقابل‌احتراق و بدون عایق قابل‌اشتعال است',
+        'مواد قابل‌احتراق از طرف مقابل دیوار یا سقف دور شده‌اند',
+        'تجهیزات از تمام مواد قابل‌احتراق پاک‌سازی شده‌اند',
+        'مخازن/لوله‌های تحت فشار ایزوله و تخلیه شده‌اند (LOTO)',
+        'تجهیزات دارای انرژی ذخیره یا الکتریکی ایزوله شده‌اند (LOTO)',
+      ]},
+      {key:'firewatch', icon:'👁️', title:'ناظر اطفاء حریق', items:[
+        'ناظر اطفاء حریق در طول انجام کار حضور دارد',
+        'ناظر آموزش استفاده از کپسول/شلنگ آتش‌نشانی را دیده است',
+        'در صورت وجود روزنه، ناظر در طبقات پایین مستقر شده است',
+        'ناظر نحوه گزارش هشدار آتش‌سوزی را آموزش دیده است',
+        'ناظر اطفاء حریق تا ۳۰ دقیقه پس از پایان کار محل را پایش می‌کند',
+      ]},
+      FOOD_SAFETY_SECTION,
+    ],
+    completionChecklist:['محل کار پس از اطفای کامل جرقه‌ها بازرسی شد','کپسول/تجهیزات اطفاء حریق به محل بازگردانده شد','ناظر اطفاء حریق پایش پایانی را تکمیل کرد'],
+  },
+  {
+    id:'cold', name:'کار سرد', icon:'❄️', color:'#1565c0',
+    desc:'کارهای تعمیر و نگهداری بدون منبع احتراق',
+    fields:[
+      {key:'personnel', label:'نام افراد انجام‌دهنده کار', placeholder:'نام کارمند / پیمانکار'},
+      {key:'equipment', label:'لیست تجهیزات کاری (پیمانکار/شرکت)', placeholder:'فهرست تجهیزات مورد استفاده', textarea:true},
+    ],
+    sections:[
+      {key:'precaution', icon:'✅', title:'اقدامات احتیاطی ایمنی', items:[
+        'بررسی وجود انرژی‌های خطرناک (LOTO)',
+        'کنترل تهویه در محل‌های احتمال تجمع بخار یا گاز',
+        'آماده‌به‌کار بودن سیستم اسپرینکلر',
+        'استفاده فقط از روش‌های برش سرد (ممنوعیت برش گرم/جوشکاری/سنگ‌زنی)',
+        'تأیید پیمانکاران طبق فرآیند مدیریت پیمانکاران',
+        'ایزوله و خاموش بودن تجهیزات عملیاتی (در صورت لزوم)',
+        'توجیه پیمانکاران نسبت به محل و الزامات خاص کار',
+        'تمیز و عاری بودن محل کار از مواد قابل‌احتراق/اشتعال',
+        'بررسی محل کار از نظر مناطق خطرناک',
+        'اطلاع‌رسانی به سایر تیم‌ها و پیمانکاران از قصد انجام کار',
+        'بررسی سلامت ابزار و تجهیزات توسط پیمانکار',
+        'در دسترس بودن تجهیزات اطفاء حریق محلی (کپسول/شلنگ)',
+        'آموزش پرسنل برای استفاده از تجهیزات آتش‌نشانی و تخلیه اضطراری',
+        'استفاده مناسب از تجهیزات حفاظت فردی (PPE)',
+      ]},
+      {key:'verify', icon:'📋', title:'تصدیق پیش از شروع کار', items:[
+        'همه افراد آموزش ارزیابی ریسک/آنالیز ایمنی شغلی (JSA) را دریافت کرده‌اند',
+        'همه افراد خطرات احتمالی کار را درک می‌کنند',
+        'همه افراد کنترل‌های لازم را درک می‌کنند',
+      ]},
+      FOOD_SAFETY_SECTION,
+    ],
+    completionChecklist:['تمام منافذ آب‌بندی شده و قسمت داخلی در معرض دید نیست','مواد زائد جمع‌آوری و به‌طور ایمن دفع شده‌اند','موارد ایمنی مواد غذایی (در صورت کار در سالن تولید) رعایت شده است'],
+  },
+  {
+    id:'height', name:'کار در ارتفاع', icon:'🪜', color:'#e0a420',
+    desc:'هر فعالیت بالای ۱٫۲۰ متر یا بالای تجهیزات خطرناک',
+    fields:[
+      {key:'personnel', label:'نام کارکنان/پیمانکاران درگیر', placeholder:'نام افراد'},
+      {key:'equipment', label:'لیست تجهیزات', placeholder:'فهرست تجهیزات مورد استفاده', textarea:true},
+      {key:'ppe', label:'لیست تجهیزات حفاظت فردی (PPE)', placeholder:'هارنس، کلاه ایمنی، ...'},
+      {key:'interactingPermit', label:'شماره مجوز کار مرتبط دیگر (در صورت وجود)', placeholder:'مثلاً BP-HOT-0007'},
+    ],
+    sections:[
+      {key:'readiness', icon:'🎓', title:'صلاحیت و آمادگی فردی', items:[
+        'فرد/افراد برای انجام این کار واجد شرایط و آموزش‌دیده هستند',
+        'محل کار محصور شده و علائم ایمنی نصب شده است',
+        'تمام ابزار و تجهیزات طبق رویه‌ها گواهی و بازرسی شده‌اند',
+        'تمام تجهیزات حفاظت فردی موردنیاز در محل موجود است',
+      ]},
+      {key:'scaffold', icon:'🪛', title:'داربست، هارنس و تجهیزات دسترسی', items:[
+        'استفاده از تخته‌های خزیدن با نرده و نردبان سقفی در صورت نیاز',
+        'نیاز به داربست و/یا کمربند هارنس بررسی شده است',
+        'در صورت نیاز، داربست در جای خود قرار گرفته و بازرسی شده است',
+        'هارنس بازرسی شده است',
+        'در صورت نیاز، مجوز/گواهی داربست‌بندی اخذ شده است',
+      ]},
+      {key:'env', icon:'🌬️', title:'شرایط محیطی و خطرات اطراف', items:[
+        'شرایط آب‌وهوایی (سرعت باد) اندازه‌گیری و پذیرفته شده است — توقف کار در باد بیش از ۳۵ کیلومتر/ساعت',
+        'وجود کانال یا خروجی روی پشت‌بام بررسی شده است',
+        'در صورت وجود خروجی، خطر دود یا گازها بررسی شده است',
+        'خطر سقوط اشیا بررسی شده (در صورت وجود، نصب تور ایمنی/نوار هشدار)',
+        'وجود مسیرهای هوایی یا تأسیسات مجاور ارتفاع کار بررسی شده است',
+        'وجود محافظ سقف مهندسی بررسی شده است',
+      ]},
+      {key:'final', icon:'🛡️', title:'حفاظت نهایی و تجهیزات تکمیلی', items:[
+        'محافظ لبه و تخته پنجه (در صورت نیاز روی سقف یا داربست) نصب است',
+        'نرده‌های محافظ در صورت نیاز نصب شده‌اند',
+        'سایر اقدامات احتیاطی موردنیاز اعمال شده است',
+        'سایر تجهیزات ایمنی موردنیاز در محل آماده است',
+      ]},
+      FOOD_SAFETY_SECTION,
+    ],
+    completionChecklist:['کار تکمیل یا نیمه‌تمام بررسی و محل ایمن و مرتب تحویل داده شد','موارد ایمنی مواد غذایی (در صورت کار در سالن تولید) رعایت شده است'],
+  },
+  {
+    id:'lift', name:'کار با جرثقیل', icon:'🏗️', color:'#1faa78',
+    desc:'بالابری با جرثقیل، قلاب یا تجهیزات لیفتینگ',
+    fields:[
+      {key:'personnel', label:'نام پیمانکاران/کارکنان درگیر', placeholder:'نام افراد'},
+      {key:'loadDesc', label:'شرح بار و فعالیت بالابری', placeholder:'نوع بار، وزن تقریبی، مسیر حرکت...', textarea:true},
+      {key:'craneType', label:'نوع و حداکثر ظرفیت جرثقیل', placeholder:'مثلاً جرثقیل ۲۵ تنی'},
+      {key:'totalWeight', label:'وزن کل بار (شامل تجهیزات بستن بار)', placeholder:'بر حسب کیلوگرم/تن'},
+      {key:'liftPercent', label:'درصد ظرفیت جرثقیل مورد استفاده', placeholder:'مثلاً ۶۰٪'},
+      {key:'obstacles', label:'موانع/محدودکننده‌های محدوده عملیات', placeholder:'خطوط برق، تجهیزات مجاور، تردد...', textarea:true},
+    ],
+    sections:[
+      {key:'prelift', icon:'📐', title:'چک‌لیست پیش از بالابری (۱۵ مورد)', items:[
+        'بازرسی جرثقیل (دارای گواهینامه معتبر)',
+        'بازرسی تجهیزات ریگینگ (زنجیر، تسمه، شکل)',
+        'بررسی ارتفاع بالابر (Hoist Height)',
+        'بررسی فضای بالای سر (Head Room)',
+        'انجام تست بار (Load Test)',
+        'تأیید صلاحیت اپراتور جرثقیل',
+        'تأیید صلاحیت ریگر',
+        'بررسی سیستم سیگنال‌دهی',
+        'استفاده از کابل راهنما (Tag Line)',
+        'بررسی شرایط باد و دما (توقف کار در باد بیش از ۳۲ کیلومتر/ساعت)',
+        'حضور ناظر ایمنی (Safety Spotter)',
+        'کنترل ترافیک کاری و تردد سایرین',
+        'بررسی تیل‌برد (Tail Board)',
+        'کنترل و محصورسازی محدوده کاری',
+        'تکمیل امضاء و تأییدیه‌های لازم',
+      ]},
+      {key:'considerations', icon:'⚠️', title:'ملاحظات مهم قبل از طرح بالابری', items:[
+        'در صورت تجاوز بار از ظرفیت جرثقیل، نمودار و دستورالعمل اضافی پیوست شده است',
+        'برای چند جرثقیل/قلاب/بالابر چرخ‌دار، طرح‌های جداگانه تهیه شده است',
+        'هرگونه تغییر در پیکربندی جرثقیل، بار یا چیدمان، طرح لیفتینگ جدید نیاز دارد',
+        'در صورت امتداد بوم بیش از ۹۹ فوت، ارزیابی ریسک اختصاصی انجام شده است',
+        'فاصله ایمن از خطوط برق رعایت شده است (حداقل ۳ متر)',
+        'در صورت عبور بار از روی تجهیزات/خط لوله فعال، فهرست محیط اطراف پیوست شده است',
+      ]},
+      FOOD_SAFETY_SECTION,
+    ],
+    completionChecklist:['تجهیزات و ریگینگ پس از پایان کار جمع‌آوری و بازرسی شد','موارد ایمنی مواد غذایی (در صورت کار در سالن تولید) رعایت شده است'],
+  },
+  {
+    id:'ground', name:'حفاری زمین', icon:'⛏️', color:'#7d5fd1',
+    desc:'هرگونه حفاری و اختلال در زمین',
+    fields:[
+      {key:'personnel', label:'نام پیمانکاران/کارکنان درگیر', placeholder:'نام افراد'},
+      {key:'competentPerson', label:'شخص ذی‌صلاح', placeholder:'نام مسئول فنی حفاری'},
+      {key:'emergencyNumber', label:'شماره تماس اضطراری', placeholder:'شماره تلفن', type:'text'},
+      {key:'maxDepth', label:'حداکثر عمق حفاری', placeholder:'بر حسب متر'},
+      {key:'excavationArea', label:'مساحت/اندازه حفاری', placeholder:'بر حسب متر مربع'},
+    ],
+    sections:[
+      {key:'pre16', icon:'📋', title:'بررسی ۱۶ موردی پیش از حفاری', items:[
+        'اطلاع به واحد پشتیبانی و بررسی وجود تأسیسات زیرزمینی در مجاورت محل کار',
+        'مرجع قرار گرفتن سوابق موجود و آماده بودن نقشه تأسیسات در محل کار',
+        'اخذ تمام تأییدیه‌ها، اطلاعیه‌ها و توافق‌نامه‌های لازم',
+        'برگزاری جلسه ایمنی پیش از کار شامل JSEA توسط فرد ذی‌صلاح',
+        'بررسی و آماده بودن طرح واکنش اضطراری و شناسایی شیرهای ایزوله نزدیک',
+        'شناسایی مناطق پیشنهادی حفاری و علامت‌گذاری صحیح تأسیسات زیرزمینی',
+        'استفاده از تکنیک‌های تأییدشده برای آشکارسازی تأسیسات در فاصله ۲ فوتی',
+        'صدور سایر مجوزهای کار ایمن لازم (فضای محدود، کار گرم، LOTO)',
+        'بررسی و رسیدگی به مسائل زیست‌محیطی و باستان‌شناسی احتمالی',
+        'برقراری ارتباطات داخلی مناسب (مرکز عملیات، اداره زمین‌شناسی و...)',
+        'مرور و بحث شیوه‌های تخریب زمین با تمام کارکنان درگیر',
+        'تکمیل نقشه حفاری و طرح ایمن‌سازی ساخت‌وساز',
+        'ارزیابی ریسک حفاری‌های روباز بدون مراقبت برای ایمنی عموم',
+        'تعبیه نردبان برای دسترسی به کف حفاری بیش از ۱٫۲۰ متر',
+        'بررسی نیاز به شمع‌بندی (Shoring)',
+        'بررسی نیاز به شیب‌بندی (Sloping)',
+      ]},
+      FOOD_SAFETY_SECTION,
+    ],
+    completionChecklist:['حفاری پس از اتمام کار ایمن‌سازی یا پر شده است','موارد ایمنی مواد غذایی (در صورت کار در سالن تولید) رعایت شده است'],
+  },
+];
+
+let DB = null;
+let SESSION_USER = null;
+let TAB = 'new';
+let SELECTED_TYPE = null;
+let DRAFT = null;
+let TOAST = null;
+let OPEN_SECTIONS = new Set();
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function now(){return new Date().toISOString();}
+function timeAgo(iso){
+  const d=(Date.now()-new Date(iso).getTime())/1000;
+  if(d<60) return 'الان';
+  if(d<3600) return Math.floor(d/60)+' دقیقه پیش';
+  if(d<86400) return Math.floor(d/3600)+' ساعت پیش';
+  return Math.floor(d/86400)+' روز پیش';
+}
+function initials(name){
+  const parts = name.split(' ');
+  return (parts[0]?.[0]||'')+(parts[1]?.[0]||'');
+}
+
+// ====================================================================
+// ذخیره‌سازی: offline-first با localStorage + sync پس‌زمینه به JSONBin
+// ====================================================================
+let JSONBIN_KEY = '';
+let JSONBIN_BIN = '';
+let fsReady = false;
+let _lastUpdated = 0;
+let _pollTimer = null;
+
+const LS_KEY = 'baspar_permits_db';
+function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){} }
+function loadLocal(){ try{ const d=localStorage.getItem(LS_KEY); return d?JSON.parse(d):null; }catch(e){ return null; } }
+
+// JSONBin helper: parse response regardless of wrapper
+function _parseJB(j){
+  if(j && typeof j==='object'){
+    if(j.permits !== undefined) return j;           // flat (X-Bin-Meta:false)
+    if(j.record && j.record.permits !== undefined) return j.record; // wrapped
+  }
+  return null;
+}
+
+function _jbGET(){ return {'X-Master-Key':JSONBIN_KEY,'X-Bin-Meta':'false','Cache-Control':'no-cache'}; }
+function _jbPUT(){ return {'Content-Type':'application/json','X-Master-Key':JSONBIN_KEY,'X-Bin-Meta':'false'}; }
+
+// نمایش وضعیت همگام‌سازی روی دکمه‌ی ↻ در هدر (این تابع در نسخه‌ی قبلی صدا زده می‌شد ولی تعریف نشده بود
+// و همین باعث می‌شد syncToCloud/forceSyncNow همیشه با خطا متوقف شوند و هیچ داده‌ای واقعاً به سرور نرسد)
+let _syncBadgeTimer = null;
+function showSyncBadge(status, msg){
+  const btn = document.getElementById('sync-btn');
+  if(!btn) return; // ممکن است هدر هنوز رندر نشده باشد؛ مشکلی نیست
+  clearTimeout(_syncBadgeTimer);
+  if(status==='syncing'){
+    btn.textContent='…'; btn.style.color=''; btn.title='در حال همگام‌سازی...';
+  } else if(status==='ok'){
+    btn.textContent='✓'; btn.style.color='var(--accent2)'; btn.title='همگام با سرور';
+    _syncBadgeTimer = setTimeout(()=>{ if(btn.isConnected){ btn.textContent='↻'; btn.style.color=''; } }, 1500);
+  } else if(status==='err'){
+    btn.textContent='!'; btn.style.color='var(--danger)'; btn.title='خطا در همگام‌سازی: '+(msg||'');
+    _syncBadgeTimer = setTimeout(()=>{ if(btn.isConnected){ btn.textContent='↻'; btn.style.color=''; } }, 3000);
+  }
+}
+
+// کمکی: fetch با timeout (این تابع در نسخه‌ی قبلی تعریف نشده بود و باعث می‌شد
+// دکمه‌ی «اتصال و شروع کار» همیشه با خطای _fetchWithTimeout is not defined متوقف شود)
+function _fetchWithTimeout(url, options={}, timeoutMs=8000){
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), timeoutMs);
+  return fetch(url, {...options, signal: ctrl.signal}).finally(()=>clearTimeout(t));
+}
+
+async function _cloudFetch(){ 
+  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),10000);
+  const r=await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN}/latest`,{headers:_jbGET(),signal:ctrl.signal});
+  clearTimeout(t);
+  if(!r.ok) throw new Error('GET HTTP '+r.status);
+  return _parseJB(await r.json());
+}
+
+async function _cloudPush(){
+  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),15000);
+  const r=await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN}`,{method:'PUT',headers:_jbPUT(),body:JSON.stringify(DB),signal:ctrl.signal});
+  clearTimeout(t);
+  if(!r.ok){ const txt=await r.text().catch(()=>''); throw new Error('PUT HTTP '+r.status+' '+txt.slice(0,60)); }
+}
+
+async function syncToCloud(){
+  if(!fsReady) return false;
+  showSyncBadge('syncing');
+  try{ await _cloudPush(); _lastUpdated=Date.now(); showSyncBadge('ok'); return true; }
+  catch(e){ showSyncBadge('err', e.name==='AbortError'?'timeout':e.message); return false; }
+}
+
+async function forceSyncNow(){
+  if(!fsReady) return;
+  showSyncBadge('syncing');
+  try{
+    const fresh=await _cloudFetch();
+    if(fresh && JSON.stringify(fresh)!==JSON.stringify(DB)){ _applyFreshDB(fresh); }
+    showSyncBadge('ok');
+  }catch(e){ showSyncBadge('err', e.name==='AbortError'?'timeout':e.message); }
+}
+
+// نام مستعار برای forceSyncNow — در نسخه‌ی قبلی در چند جا (تعویض تب، دکمه‌ی «بروزرسانی از سرور») صدا زده می‌شد
+// ولی هیچ‌جا تعریف نشده بود (باگ ReferenceError). به‌جای دوباره‌نویسی، به همان تابع sync وصل می‌شود.
+const pullFromCloud = forceSyncNow;
+
+async function loadDB(){
+  const local=loadLocal();
+  DB = local || {permits:[],notifications:[]};
+  if(fsReady){
+    try{ const fresh=await _cloudFetch(); if(fresh){ DB=fresh; saveLocal(); _lastUpdated=Date.now(); } }
+    catch(e){ console.warn('cloud load failed, using local data'); }
+  }
+  // نقطه‌ی مبدأ: هرچه تا همینجا در DB هست «قبلاً دیده شده» است؛ فقط نوتیفیکیشن‌های بعد از این لحظه پوش می‌شوند
+  _seedSeenNotifIds(DB);
+}
+
+function saveDB(){
+  saveLocal();
+  syncToCloud();
+  return Promise.resolve();
+}
+
+function startRealtimeSync(){
+  if(!fsReady) return;
+  if(_pollTimer) clearInterval(_pollTimer);
+  _pollTimer = setInterval(async()=>{
+    try{
+      const fresh=await _cloudFetch();
+      if(fresh && JSON.stringify(fresh)!==JSON.stringify(DB)){ _applyFreshDB(fresh); }
+    }catch(e){}
+  }, 8000);
+  // also re-sync when user switches back to this tab/app
+  document.removeEventListener('visibilitychange',_onVisible);
+  document.addEventListener('visibilitychange',_onVisible);
+}
+function _onVisible(){
+  if(document.visibilityState==='visible' && fsReady){
+    _cloudFetch().then(fresh=>{
+      if(fresh && JSON.stringify(fresh)!==JSON.stringify(DB)){ _applyFreshDB(fresh); }
+    }).catch(()=>{});
+  }
+}
+
+function notify(toUser, title, body, permitId){
+  const n = {id:uid(), to:toUser, title, body, permitId, ts:now(), read:false};
+  DB.notifications.unshift(n);
+  _seenNotifIds.add(n.id); // این دستگاه خودش سازنده‌ی این نوتیفیکیشن است، نیازی به پوش برای خودش نیست
+}
+
+// ====================================================================
+// نوتیفیکیشن سیستمی (Push-like) روی هر دستگاه + نصب به‌عنوان اپ (PWA)
+// ====================================================================
+let _seenNotifIds = new Set();
+let PUSH_BANNER_DISMISSED = false;
+
+function _seedSeenNotifIds(db){
+  _seenNotifIds = new Set(((db && db.notifications) || []).map(n=>n.id));
+}
+
+// وقتی داده‌ی تازه از سرور ابری می‌رسد، نوتیفیکیشن‌های جدیدِ متعلق به کاربرِ همین دستگاه را پیدا کن و پوش بزن
+function _pushForNewNotifs(fresh){
+  if(!SESSION_USER || !fresh || !Array.isArray(fresh.notifications)) return;
+  fresh.notifications
+    .filter(n=>n.to===SESSION_USER.name && !_seenNotifIds.has(n.id))
+    .forEach(n=>{
+      _seenNotifIds.add(n.id);
+      pushNotify(n.title, n.body, {permitId:n.permitId, notifId:n.id});
+    });
+}
+
+// جایگزین یکپارچه‌ی «DB=fresh; saveLocal(); render();» که همه‌جا تکرار شده بود؛ همینجا دیف نوتیفیکیشن هم انجام می‌شود
+function _applyFreshDB(fresh){
+  _pushForNewNotifs(fresh);
+  DB = fresh;
+  saveLocal();
+  render();
+}
+
+async function registerSW(){
+  if(!('serviceWorker' in navigator)) return;
+  const okProtocol = location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1';
+  if(!okProtocol) return; // نصب PWA و نوتیفیکیشن نیاز به HTTPS (یا localhost) دارند
+  try{
+    await navigator.serviceWorker.register('sw.js');
+    navigator.serviceWorker.addEventListener('message', (e)=>{
+      if(e.data && e.data.type==='notif-click'){ TAB='notif'; render(); }
+    });
+  }catch(e){ console.warn('SW register failed:', e); }
+}
+
+async function pushNotify(title, body, data){
+  data = data || {};
+  if(typeof Notification==='undefined' || Notification.permission!=='granted') return;
+  const opts = {
+    body, icon:'icon-192.png', badge:'icon-192.png', dir:'rtl', lang:'fa',
+    tag: data.notifId || uid(), data, vibrate:[120,60,120],
+  };
+  try{
+    if('serviceWorker' in navigator){
+      const reg = await navigator.serviceWorker.ready.catch(()=>null);
+      if(reg && reg.showNotification){ reg.showNotification(title, opts); return; }
+    }
+    new Notification(title, opts);
+  }catch(e){ try{ new Notification(title, opts); }catch(e2){} }
+}
+
+async function requestPushPermission(){
+  if(typeof Notification==='undefined'){ TOAST='مرورگر شما نوتیفیکیشن را پشتیبانی نمی‌کند.'; render(); return; }
+  try{
+    const p = await Notification.requestPermission();
+    if(p==='granted'){
+      TOAST='نوتیفیکیشن فعال شد ✅';
+      pushNotify('نوتیفیکیشن فعال شد ✅','از این پس با ثبت یا تأیید هر مجوز، بلافاصله به شما اطلاع داده می‌شود.', {});
+    } else if(p==='denied'){
+      TOAST='نوتیفیکیشن مسدود شد. برای فعال‌سازی باید از تنظیمات مرورگر اجازه بدهید.';
+    }
+    render();
+  }catch(e){}
+}
+
+function buildPushBanner(){
+  if(PUSH_BANNER_DISMISSED) return null;
+  if(typeof Notification==='undefined') return null;
+  if(Notification.permission!=='default') return null;
+  const wrap = document.createElement('div'); wrap.className='push-banner';
+  wrap.innerHTML = `<span class="pb-ic">🔔</span>
+    <div class="pb-txt"><b>نوتیفیکیشن را فعال کنید</b>به محض ثبت یا تأیید مجوز، فوراً روی این دستگاه مطلع می‌شوید.</div>`;
+  const btn = document.createElement('button'); btn.textContent='فعال‌سازی';
+  btn.onclick = requestPushPermission;
+  const close = document.createElement('button'); close.className='pb-close'; close.textContent='✕';
+  close.onclick = ()=>{ PUSH_BANNER_DISMISSED=true; render(); };
+  wrap.appendChild(btn); wrap.appendChild(close);
+  return wrap;
+}
+
+function newDraft(type){
+  const fieldValues = {};
+  type.fields.forEach(f=>fieldValues[f.key]='');
+  OPEN_SECTIONS = new Set([type.sections[0].key]);
+  return {
+    type: type.id,
+    location:'', description:'', contractor:'',
+    taskTypeSel: type.taskTypes ? type.taskTypes.map(()=>false) : null,
+    fieldValues,
+    requiredApprovals: 1,
+    requiredApprovalsManual: false,
+    approvers: [''],
+    sectionState: type.sections.map(s=>({key:s.key, items:s.items.map(()=>false)})),
+  };
+}
+
+/* ================= RENDER ROOT ================= */
+function render(){
+  const root = document.getElementById('root');
+  root.innerHTML = '';
+  if(!fsReady){
+    root.appendChild(buildFirebaseSetup());
+    return;
+  }
+  if(!SESSION_USER){
+    root.appendChild(buildLogin());
+    return;
+  }
+  root.className='app';
+  root.appendChild(buildHeader());
+  const pushBanner = buildPushBanner();
+  if(pushBanner) root.appendChild(pushBanner);
+  if(TOAST){
+    const t = document.createElement('div');
+    t.style.cssText='position:fixed;bottom:74px;left:50%;transform:translateX(-50%);background:#0a2e57;color:#fff;padding:9px 16px;border-radius:30px;font-size:12.5px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90%;text-align:center;';
+    t.textContent = TOAST;
+    document.body.appendChild(t);
+    setTimeout(()=>{TOAST=null; t.remove();},2200);
+  }
+  const content = document.createElement('div');
+  if(TAB==='new') content.appendChild(buildNewPermit());
+  else if(TAB==='mine') content.appendChild(buildList('mine'));
+  else if(TAB==='approve') content.appendChild(buildList('approve'));
+  else if(TAB==='all') content.appendChild(buildList('all'));
+  else if(TAB==='notif') content.appendChild(buildNotifications());
+  root.appendChild(content);
+  root.appendChild(buildBottomNav());
+}
+
+/* ================= JSONBIN SETUP SCREEN ================= */
+function buildFirebaseSetup(){
+  const wrap = document.createElement('div'); wrap.className='login-screen';
+  const box = document.createElement('div'); box.className='login-box';
+  box.style.maxWidth='440px';
+  box.innerHTML = `
+    <div class="login-logos">
+      <img src="${LOGO_BASPAR}" alt="Baspar Plastics">
+      <div class="sep"></div>
+      <img src="${LOGO_HSE}" alt="HSE">
+    </div>
+    <h2 style="color:var(--navy);">اتصال به سرور مشترک</h2>
+    <p class="sub" style="margin-bottom:18px;">برای اینکه همه دستگاه‌ها داده یکسان ببینند، یک بار این تنظیم انجام دهید.</p>
+
+    <div style="background:#eaf6ef;border-radius:12px;padding:14px 16px;margin-bottom:18px;text-align:right;">
+      <p style="font-size:12.5px;font-weight:700;color:#1c6a3e;margin:0 0 8px;">⏱ ساخت سرور رایگان — فقط ۳ دقیقه</p>
+      <ol style="margin:0;padding-right:18px;font-size:12px;line-height:2.1;color:var(--text);">
+        <li>به <b>jsonbin.io</b> بروید و ثبت‌نام کنید (رایگان).</li>
+        <li>در داشبورد روی <b>«Create a Bin»</b> کلیک کنید، در باکس <code>{}</code> تایپ کنید و <b>Create</b> بزنید.</li>
+        <li>از آدرس صفحه، <b>Bin ID</b> را کپی کنید (مثال: <code>6812ab3fe41b4d34e4</code>).</li>
+        <li>از منوی بالا <b>API Keys</b> را باز کنید ← یک کلید جدید بسازید ← کپی کنید.</li>
+        <li>هر دو را در کادرهای زیر وارد کنید.</li>
+      </ol>
+    </div>
+  `;
+
+  const keyLabel = document.createElement('label');
+  keyLabel.style.cssText='font-size:12px;font-weight:600;color:var(--navy);display:block;margin-bottom:4px;';
+  keyLabel.textContent = '🔑 API Key (X-Master-Key)';
+  box.appendChild(keyLabel);
+  const keyInp = document.createElement('input');
+  keyInp.type='text'; keyInp.placeholder='$2a$10$ABC...';
+  keyInp.style.cssText='width:100%;font-size:12px;font-family:monospace;';
+  box.appendChild(keyInp);
+
+  const binLabel = document.createElement('label');
+  binLabel.style.cssText='font-size:12px;font-weight:600;color:var(--navy);display:block;margin:12px 0 4px;';
+  binLabel.textContent = '📦 Bin ID';
+  box.appendChild(binLabel);
+  const binInp = document.createElement('input');
+  binInp.type='text'; binInp.placeholder='6812ab3fe41b4d34e4...';
+  binInp.style.cssText='width:100%;font-size:12px;font-family:monospace;';
+  box.appendChild(binInp);
+
+  const errDiv = document.createElement('div');
+  errDiv.style.cssText='color:var(--danger);font-size:11.8px;margin-top:8px;min-height:18px;';
+  box.appendChild(errDiv);
+
+  const btn = document.createElement('button'); btn.className='btn block'; btn.style.marginTop='14px';
+  btn.textContent = '🔗 اتصال و شروع کار ←';
+  btn.onclick = async ()=>{
+    const k = keyInp.value.trim();
+    const b = binInp.value.trim();
+    if(!k || !b){ errDiv.textContent='⚠️ لطفاً هر دو فیلد را پر کنید.'; return; }
+    btn.textContent='در حال اتصال...'; btn.disabled=true; errDiv.textContent='';
+    try{
+      const r = await _fetchWithTimeout(`https://api.jsonbin.io/v3/b/${b}/latest`,{
+        headers:{'X-Master-Key':k,'X-Bin-Meta':false}
+      }, 8000);
+      if(r.status===401){ errDiv.textContent='⚠️ API Key اشتباه است.'; btn.textContent='🔗 اتصال و شروع کار ←'; btn.disabled=false; return; }
+      if(r.status===404){ errDiv.textContent='⚠️ Bin ID یافت نشد.'; btn.textContent='🔗 اتصال و شروع کار ←'; btn.disabled=false; return; }
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      JSONBIN_KEY = k; JSONBIN_BIN = b; fsReady = true;
+      try{ localStorage.setItem('jb_key', k); localStorage.setItem('jb_bin', b); }catch(e){}
+      await loadDB();
+      startRealtimeSync();
+      render();
+    }catch(e){
+      const msg = e.name==='AbortError' ? '⏱ اتصال قطع شد — اینترنت را بررسی کنید.' : '⚠️ خطا: '+e.message;
+      errDiv.textContent=msg;
+      btn.textContent='🔗 اتصال و شروع کار ←'; btn.disabled=false;
+    }
+  };
+  box.appendChild(btn);
+
+  const hint = document.createElement('p');
+  hint.style.cssText='font-size:10.8px;color:var(--muted);margin-top:12px;line-height:1.7;text-align:center;';
+  hint.textContent='این اطلاعات فقط در این مرورگر ذخیره می‌شود. دفعه بعد خودکار وصل می‌شوید.';
+  box.appendChild(hint);
+
+  wrap.appendChild(box);
+
+  // auto-connect from localStorage
+  try{
+    const k = localStorage.getItem('jb_key');
+    const b = localStorage.getItem('jb_bin');
+    if(k && b){
+      JSONBIN_KEY=k; JSONBIN_BIN=b; fsReady=true;
+      loadDB().then(()=>{ startRealtimeSync(); render(); });
+    }
+  }catch(e){}
+
+  return wrap;
+}
+
+/* ================= LOGIN ================= */
+function buildLogin(){
+  const wrap = document.createElement('div'); wrap.className='login-screen';
+  const box = document.createElement('div'); box.className='login-box';
+  box.innerHTML = `
+    <div class="login-logos">
+      <img src="${LOGO_BASPAR}" alt="Baspar Plastics">
+      <div class="sep"></div>
+      <img src="${LOGO_HSE}" alt="HSE">
+    </div>
+    <h2>ورود به سامانه مجوز کار</h2>
+    <p class="sub">بسپار پلاستیکس · Permit to Work System</p>
+    <div class="login-err" id="login-err"></div>
+  `;
+  const userSel = document.createElement('select'); userSel.id='login-user';
+  userSel.innerHTML = `<option value="">— نام کاربری را انتخاب کنید —</option>` +
+    USERS.map(u=>`<option value="${u.username}">${u.name} (${u.role})</option>`).join('');
+  box.appendChild(document.createElement('label')).textContent='نام کاربری';
+  box.appendChild(userSel);
+
+  const passLabel = document.createElement('label'); passLabel.textContent='رمز عبور';
+  box.appendChild(passLabel);
+  const passInput = document.createElement('input'); passInput.type='password'; passInput.placeholder='رمز عبور را وارد کنید'; passInput.id='login-pass';
+  box.appendChild(passInput);
+
+  const btn = document.createElement('button'); btn.textContent='ورود به سامانه';
+  btn.onclick=()=>{
+    const uname = userSel.value;
+    const pass = passInput.value;
+    const u = USERS.find(x=>x.username===uname);
+    const errEl = box.querySelector('#login-err');
+    if(!u || u.password!==pass){
+      errEl.style.display='block';
+      errEl.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
+      return;
+    }
+    SESSION_USER = u;
+    render();
+  };
+  box.appendChild(btn);
+
+  const hint = document.createElement('div'); hint.className='login-hint';
+  hint.innerHTML = `<b>🔑 کاربران تستی (رمز همه: 1234)</b>` +
+    USERS.map(u=>`${u.username} — ${u.name}`).join('<br>');
+  box.appendChild(hint);
+
+  passInput.onkeydown=(e)=>{ if(e.key==='Enter') btn.click(); };
+
+  wrap.appendChild(box);
+  return wrap;
+}
+
+/* ================= HEADER ================= */
+function buildHeader(){
+  const h = document.createElement('header'); h.className='top';
+  const titles = {new:'صدور مجوز جدید', mine:'مجوزهای من', approve:'در انتظار تأیید من', all:'همه مجوزها', notif:'اعلان‌ها'};
+
+  const brand = document.createElement('div'); brand.className='brand-row';
+  brand.innerHTML = `
+    <div class="logos">
+      <img src="${LOGO_BASPAR}" alt="Baspar Plastics">
+      <div class="divider"></div>
+      <img src="${LOGO_HSE}" alt="HSE">
+    </div>
+  `;
+  const ub = document.createElement('div'); ub.style.display='flex'; ub.style.alignItems='center'; ub.style.gap='6px';
+  ub.innerHTML = `<div class="user-chip"><span class="av">${initials(SESSION_USER.name)}</span>${SESSION_USER.name.split(' ').slice(-1)}</div>`;
+
+  if(fsReady){
+    const syncBtn = document.createElement('button'); syncBtn.className='logout-btn'; syncBtn.id='sync-btn';
+    syncBtn.title='sync با سرور'; syncBtn.textContent='↻';
+    syncBtn.style.cssText='font-size:16px;padding:4px 9px;';
+    syncBtn.onclick=async()=>{
+      syncBtn.textContent='…'; syncBtn.disabled=true;
+      await forceSyncNow();
+      syncBtn.textContent='↻'; syncBtn.disabled=false;
+    };
+    ub.appendChild(syncBtn);
+  }
+
+  const out = document.createElement('button'); out.className='logout-btn'; out.textContent='خروج';
+  out.onclick=()=>{SESSION_USER=null; TAB='new'; SELECTED_TYPE=null; DRAFT=null; render();};
+  ub.appendChild(out);
+  brand.appendChild(ub);
+  h.appendChild(brand);
+
+  const sub = document.createElement('div'); sub.className='header-sub';
+  sub.innerHTML = `<span class="page-title">${titles[TAB]}</span>`;
+  h.appendChild(sub);
+
+  return h;
+}
+
+/* ================= BOTTOM NAV ================= */
+function buildBottomNav(){
+  const myPending = DB.permits.filter(p=>p.status==='pending' && p.approvers.some(a=>a.name===SESSION_USER.name && a.decision==='pending')).length;
+  const unread = DB.notifications.filter(n=>n.to===SESSION_USER.name && !n.read).length;
+  const nav = document.createElement('nav'); nav.className='bottom-nav';
+  const tabs = [
+    ['new','➕','صدور',0],
+    ['mine','📋','من',0],
+    ['approve','✅','تأیید',myPending],
+    ['all','🗂','همه',0],
+    ['notif','🔔','اعلان',unread],
+  ];
+  tabs.forEach(([id,icon,label,count])=>{
+    const b = document.createElement('button');
+    b.className = TAB===id?'active':'';
+    b.innerHTML = `<span class="ic">${icon}</span><span class="lb">${label}</span>` + (count>0?`<span class="nbadge">${count}</span>`:'');
+    b.onclick=()=>{
+      TAB=id;
+      render();
+      window.scrollTo(0,0);
+      // fetch fresh data from cloud on every tab switch
+      if(fsReady) pullFromCloud();
+    };
+    nav.appendChild(b);
+  });
+  return nav;
+}
+
+/* ================= NEW PERMIT ================= */
+function buildNewPermit(){
+  const wrap = document.createElement('div');
+  if(!SELECTED_TYPE){
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `<p class="section-title">نوع مجوز کاری را انتخاب کنید</p>`;
+    const grid = document.createElement('div'); grid.className='grid';
+    PERMIT_TYPES.forEach(t=>{
+      const c = document.createElement('div'); c.className='type-card';
+      c.innerHTML = `<div class="stripe" style="background:${t.color}"></div><div class="icon">${t.icon}</div><h3>${t.name}</h3><p>${t.desc}</p>`;
+      c.onclick=()=>{SELECTED_TYPE=t; DRAFT=newDraft(t); render();};
+      grid.appendChild(c);
+    });
+    card.appendChild(grid);
+    wrap.appendChild(card);
+    return wrap;
+  }
+
+  const totalItems = SELECTED_TYPE.sections.reduce((s,sec)=>s+sec.items.length,0);
+  const doneItems = DRAFT.sectionState.reduce((s,sec)=>s+sec.items.filter(Boolean).length,0);
+
+  const card = document.createElement('div'); card.className='card';
+  card.innerHTML = `
+    <p class="section-title">${SELECTED_TYPE.icon} مجوز ${SELECTED_TYPE.name}</p>
+    <div class="steps"><div class="sdot on"></div><div class="sdot on"></div><div class="sdot"></div></div>
+  `;
+
+  const locLabel = document.createElement('label'); locLabel.innerHTML = `محل انجام کار <span class="field-required">*</span>`;
+  card.appendChild(locLabel);
+  const locInput = document.createElement('input'); locInput.type='text'; locInput.id='f-loc'; locInput.placeholder='مثلاً سوله ۲ - خط تولید'; locInput.value=DRAFT.location;
+  locInput.oninput=(e)=>DRAFT.location=e.target.value;
+  card.appendChild(locInput);
+
+  const contLabel = document.createElement('label'); contLabel.textContent = 'پیمانکار/شرکت درگیر (در صورت وجود)';
+  card.appendChild(contLabel);
+  const contInput = document.createElement('input'); contInput.type='text'; contInput.id='f-contractor'; contInput.placeholder='نام پیمانکار'; contInput.value=DRAFT.contractor;
+  contInput.oninput=(e)=>DRAFT.contractor=e.target.value;
+  card.appendChild(contInput);
+
+  const descLabel = document.createElement('label'); descLabel.innerHTML = `شرح کار <span class="field-required">*</span>`;
+  card.appendChild(descLabel);
+  const ta = document.createElement('textarea'); ta.id='f-desc'; ta.placeholder='توضیح کوتاه از فعالیت...'; ta.value=DRAFT.description;
+  ta.oninput=(e)=>DRAFT.description=e.target.value;
+  card.appendChild(ta);
+
+  // type-specific extra fields
+  SELECTED_TYPE.fields.forEach(f=>{
+    const lab = document.createElement('label'); lab.textContent = f.label;
+    card.appendChild(lab);
+    const el = document.createElement(f.textarea?'textarea':'input');
+    if(!f.textarea) el.type = f.type||'text';
+    el.placeholder = f.placeholder||'';
+    el.value = DRAFT.fieldValues[f.key]||'';
+    el.oninput=(e)=>DRAFT.fieldValues[f.key]=e.target.value;
+    card.appendChild(el);
+  });
+
+  // task type chips (hot work)
+  if(SELECTED_TYPE.taskTypes){
+    const taskLabel = document.createElement('label'); taskLabel.textContent = 'نوع فعالیت';
+    card.appendChild(taskLabel);
+    const cs = document.createElement('div'); cs.className='chip-select';
+    SELECTED_TYPE.taskTypes.forEach((t,i)=>{
+      const c = document.createElement('span'); c.className='chip-opt'+(DRAFT.taskTypeSel[i]?' on':''); c.textContent=t;
+      c.onclick=()=>{DRAFT.taskTypeSel[i]=!DRAFT.taskTypeSel[i]; render();};
+      cs.appendChild(c);
+    });
+    card.appendChild(cs);
+  }
+
+  wrap.appendChild(card);
+
+  // checklist sections card
+  const clCard = document.createElement('div'); clCard.className='card';
+  clCard.innerHTML = `<p class="section-title">چک‌لیست ایمنی و فنی</p>`;
+  const noteEl = document.createElement('div'); noteEl.className='field-note';
+  noteEl.innerHTML = `<b>📌 راهنما</b> هر بخش را باز کنید و موارد رعایت‌شده را علامت بزنید. این چک‌لیست مستقیماً از فرم رسمی ${SELECTED_TYPE.name} استخراج شده است. (${doneItems} از ${totalItems} مورد علامت‌گذاری شده)`;
+  clCard.appendChild(noteEl);
+
+  SELECTED_TYPE.sections.forEach((sec,si)=>{
+    const state = DRAFT.sectionState[si];
+    const checkedCount = state.items.filter(Boolean).length;
+    const isOpen = OPEN_SECTIONS.has(sec.key);
+    const acc = document.createElement('div'); acc.className='acc'+(isOpen?' open':'');
+    const head = document.createElement('div'); head.className='acc-head';
+    head.innerHTML = `
+      <div class="ttl"><span class="ic">${sec.icon}</span> ${sec.title}</div>
+      <div class="meta">
+        <span class="acc-count${checkedCount===sec.items.length?' full':''}">${checkedCount}/${sec.items.length}</span>
+        <span class="acc-chev">▾</span>
+      </div>
+    `;
+    head.onclick=()=>{
+      if(OPEN_SECTIONS.has(sec.key)) OPEN_SECTIONS.delete(sec.key); else OPEN_SECTIONS.add(sec.key);
+      render();
+    };
+    acc.appendChild(head);
+    const body = document.createElement('div'); body.className='acc-body';
+    sec.items.forEach((item,ii)=>{
+      const row = document.createElement('label'); row.className='chk-item';
+      row.innerHTML = `<input type="checkbox" ${state.items[ii]?'checked':''}><span>${item}</span>`;
+      row.querySelector('input').onchange=(e)=>{state.items[ii]=e.target.checked; render();};
+      body.appendChild(row);
+    });
+    acc.appendChild(body);
+    clCard.appendChild(acc);
+  });
+  wrap.appendChild(clCard);
+
+  // approvers card
+  const apCard = document.createElement('div'); apCard.className='card';
+  apCard.innerHTML = `<p class="section-title">تأییدکنندگان و قانون تأیید</p>`;
+  const apWrap = document.createElement('div');
+  DRAFT.approvers.forEach((name,i)=>{
+    const r = document.createElement('div'); r.className='approver-row';
+    const sel = document.createElement('select'); sel.style.flex='1';
+    sel.innerHTML = `<option value="">— انتخاب تأییدکننده —</option>` + PEOPLE.map(p=>`<option value="${p}" ${p===name?'selected':''}>${p}</option>`).join('');
+    sel.onchange=(e)=>{
+      DRAFT.approvers[i]=e.target.value;
+      if(!DRAFT.requiredApprovalsManual) DRAFT.requiredApprovals = DRAFT.approvers.filter(a=>a).length || 1;
+      render();
+    };
+    r.appendChild(sel);
+    if(DRAFT.approvers.length>1){
+      const rm = document.createElement('button'); rm.textContent='✕';
+      rm.onclick=()=>{
+        DRAFT.approvers.splice(i,1);
+        if(!DRAFT.requiredApprovalsManual) DRAFT.requiredApprovals = DRAFT.approvers.filter(a=>a).length || 1;
+        if(DRAFT.requiredApprovals>DRAFT.approvers.length) DRAFT.requiredApprovals=DRAFT.approvers.length;
+        render();
+      };
+      r.appendChild(rm);
+    }
+    apWrap.appendChild(r);
+  });
+  apCard.appendChild(apWrap);
+  const addBtn = document.createElement('button'); addBtn.className='btn ghost'; addBtn.textContent='+ افزودن تأییدکننده';
+  addBtn.onclick=()=>{
+    DRAFT.approvers.push('');
+    if(!DRAFT.requiredApprovalsManual) DRAFT.requiredApprovals = DRAFT.approvers.filter(a=>a).length || 1;
+    render();
+  };
+  apCard.appendChild(addBtn);
+
+  const reqWrap = document.createElement('div'); reqWrap.style.marginTop='12px';
+  reqWrap.innerHTML = `<label>حداقل تأییدیه لازم برای شروع کار (از ${DRAFT.approvers.length} نفر)</label>`;
+  const reqInput = document.createElement('input'); reqInput.type='number'; reqInput.min=1; reqInput.max=DRAFT.approvers.length||1;
+  reqInput.value = DRAFT.requiredApprovals; reqInput.style.maxWidth='100px';
+  reqInput.oninput=(e)=>{
+    let v = parseInt(e.target.value)||1;
+    v = Math.max(1, Math.min(v, DRAFT.approvers.length));
+    DRAFT.requiredApprovals = v;
+    DRAFT.requiredApprovalsManual = true;
+  };
+  reqWrap.appendChild(reqInput);
+  const reqHint = document.createElement('p');
+  reqHint.style.cssText='color:var(--muted);font-size:10.8px;margin-top:6px;line-height:1.7';
+  reqHint.textContent = 'یعنی همین که این تعداد نفر تأیید کنند، کار می‌تواند شروع شود. به‌صورت پیش‌فرض تأیید همه تأییدکنندگان لازم است.';
+  reqWrap.appendChild(reqHint);
+  apCard.appendChild(reqWrap);
+  wrap.appendChild(apCard);
+
+  const actions = document.createElement('div'); actions.className='actions'; actions.style.margin='14px 2px 4px';
+  const back = document.createElement('button'); back.className='btn secondary'; back.textContent='بازگشت';
+  back.onclick=()=>{SELECTED_TYPE=null; DRAFT=null; render();};
+  const submit = document.createElement('button'); submit.className='btn'; submit.textContent='ارسال برای تأیید';
+  submit.onclick = submitPermit;
+  actions.appendChild(back); actions.appendChild(submit);
+  wrap.appendChild(actions);
+
+  return wrap;
+}
+
+async function submitPermit(){
+  const loc = DRAFT.location.trim();
+  const desc = DRAFT.description.trim();
+  const contractor = DRAFT.contractor.trim();
+  const approvers = DRAFT.approvers.filter(a=>a);
+  if(!loc){ alert('⚠️ لطفاً محل انجام کار را وارد کنید.'); return; }
+  if(!desc){ alert('⚠️ لطفاً شرح کار را وارد کنید.'); return; }
+  if(approvers.length===0){ alert('⚠️ حداقل یک تأییدکننده انتخاب کنید.'); return; }
+
+  const submitBtn = document.querySelector('.actions .btn:not(.secondary)');
+  if(submitBtn){ submitBtn.disabled=true; submitBtn.textContent='⏳ در حال ارسال...'; }
+
+  const type = SELECTED_TYPE;
+  const permitCount = DB.permits.length + 1;
+  const checklistFlat = [];
+  type.sections.forEach((sec,si)=>{
+    sec.items.forEach((item,ii)=>{
+      checklistFlat.push({section:sec.title, label:item, checked:DRAFT.sectionState[si].items[ii]});
+    });
+  });
+  const taskTypesSel = type.taskTypes ? type.taskTypes.filter((t,i)=>DRAFT.taskTypeSel[i]) : null;
+
+  const permit = {
+    id: uid(),
+    permitNo: 'BP-' + type.id.toUpperCase() + '-' + String(permitCount).padStart(4,'0'),
+    type: type.id, typeName: type.name, icon: type.icon, color: type.color,
+    location: loc, description: desc, contractor,
+    taskTypesSel,
+    fieldValues: {...DRAFT.fieldValues},
+    checklist: checklistFlat,
+    requester: SESSION_USER.name,
+    createdAt: now(),
+    requiredApprovals: Math.min(DRAFT.requiredApprovals, approvers.length),
+    approvers: approvers.map(a=>({name:a, decision:'pending', ts:null, comment:''})),
+    status: 'pending',
+    completion: null,
+  };
+
+  DB.permits.unshift(permit);
+  approvers.forEach(a=>{
+    notify(a, `درخواست تأیید مجوز ${type.name}`, `${SESSION_USER.name} از شما برای «${loc}» تأیید خواسته است.`, permit.id);
+  });
+  saveDB(); // instant local save + background cloud sync
+
+  SELECTED_TYPE=null; DRAFT=null; TAB='mine'; TOAST='مجوز ثبت شد ✅';
+  render();
+  showSubmitSummary(permit);
+}
+
+function showSubmitSummary(p){
+  const bg = document.createElement('div'); bg.className='modal-bg';
+  bg.onclick=(e)=>{if(e.target===bg) bg.remove();};
+  const m = document.createElement('div'); m.className='modal';
+
+  const checkedCount = p.checklist.filter(c=>c.checked).length;
+  const totalCount = p.checklist.length;
+  const pct = totalCount ? Math.round((checkedCount/totalCount)*100) : 0;
+  const riskNote = pct<70
+    ? {cls:'warn', txt:`⚠️ فقط ${pct}٪ از چک‌لیست ایمنی تکمیل شده — پیشنهاد می‌شود قبل از شروع کار، موارد باقی‌مانده را بازبینی کنید.`}
+    : {cls:'ok', txt:`✅ ${pct}٪ از چک‌لیست ایمنی تکمیل شده است.`};
+
+  m.innerHTML = `
+    <div style="margin:-20px -20px 16px;padding:22px 20px 16px;background:linear-gradient(135deg, ${p.color}, var(--navy));border-radius:14px 14px 0 0;color:#fff;">
+      <div style="font-size:34px;line-height:1;margin-bottom:6px;">✅</div>
+      <p style="margin:0;font-size:15px;font-weight:700;">مجوز با موفقیت ثبت شد</p>
+      <p style="margin:4px 0 0;font-size:11.5px;opacity:.85;">${p.permitNo}</p>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px;">
+      <span style="font-size:24px">${p.icon}</span>
+      <div>
+        <b style="font-size:14px;color:var(--navy);display:block;">${p.typeName}</b>
+        <span style="font-size:11px;color:var(--muted);">📍 ${p.location}${p.contractor?' · 🏢 '+p.contractor:''}</span>
+      </div>
+    </div>
+
+    <p style="font-size:12.3px;color:var(--text);line-height:1.6;background:#f6f9fc;border-radius:10px;padding:10px 12px;margin:0 0 14px;">${p.description}</p>
+
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:5px;">
+        <span>چک‌لیست ایمنی</span><span>${checkedCount} از ${totalCount} مورد</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <p class="${riskNote.cls==='warn'?'field-note':''}" style="font-size:10.8px;margin-top:6px;line-height:1.6;color:${riskNote.cls==='warn'?'var(--danger)':'var(--success, #1c8a52)'};">${riskNote.txt}</p>
+    </div>
+
+    <div style="margin-bottom:4px;">
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">تأییدکنندگان (نیاز به ${p.requiredApprovals} از ${p.approvers.length} تأیید)</div>
+      <div class="approvers-list">
+        ${p.approvers.map(a=>`<span class="chip wait">… ${a.name}</span>`).join('')}
+      </div>
+    </div>
+  `;
+  const note = document.createElement('p');
+  note.style.cssText='color:var(--muted);font-size:11.3px;margin-top:14px;line-height:1.7;border-top:1px solid var(--line);padding-top:12px;';
+  note.textContent = 'درخواست برای تأییدکنندگان بالا ارسال شد. به محض هر تأیید/رد، و در صورت تکمیل تأییدها، یک نوتیفیکیشن دریافت خواهید کرد.';
+  m.appendChild(note);
+  const close = document.createElement('button'); close.className='btn block'; close.style.marginTop='12px'; close.textContent='باشه';
+  close.onclick=()=>bg.remove();
+  m.appendChild(close);
+  bg.appendChild(m);
+  document.body.appendChild(bg);
+}
+
+function permitProgress(p){
+  const yes = p.approvers.filter(a=>a.decision==='approve').length;
+  return {yes, total:p.requiredApprovals};
+}
+
+function buildPermitCard(p, mode){
+  const el = document.createElement('div'); el.className='permit';
+  const {yes,total} = permitProgress(p);
+  const pct = Math.min(100, Math.round((yes/total)*100));
+
+  let statusLabel = {pending:'در انتظار تأیید', approved:'تأیید شد', rejected:'رد شد', done:'تکمیل شد'}[p.status];
+  let statusClass = p.status;
+
+  el.innerHTML = `
+    <div class="head">
+      <div>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+          <span style="font-size:17px">${p.icon}</span>
+          <b style="font-size:13px">${p.typeName}</b>
+          <span class="status ${statusClass}">${statusLabel}</span>
+        </div>
+        <div class="meta">${p.permitNo} · 📍 ${p.location}${p.contractor?' · 🏢 '+p.contractor:''}<br>درخواست‌دهنده: ${p.requester} · ${timeAgo(p.createdAt)}</div>
+      </div>
+    </div>
+    <p style="font-size:12.3px;color:var(--text);margin:9px 0 0;line-height:1.6;">${p.description}</p>
+  `;
+
+  if(p.status==='pending'){
+    const pw = document.createElement('div'); pw.className='progress-wrap';
+    pw.innerHTML = `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${yes} از ${total} تأیید لازم انجام شده</div>`;
+    el.appendChild(pw);
+  }
+
+  const chips = document.createElement('div'); chips.className='approvers-list';
+  p.approvers.forEach(a=>{
+    const c = document.createElement('span');
+    const cls = a.decision==='approve'?'yes':a.decision==='reject'?'no':'wait';
+    const icon = a.decision==='approve'?'✓':a.decision==='reject'?'✕':'…';
+    c.className='chip '+cls; c.textContent = `${icon} ${a.name}`;
+    chips.appendChild(c);
+  });
+  el.appendChild(chips);
+
+  const actions = document.createElement('div'); actions.className='actions';
+
+  if(mode==='approve' && p.status==='pending'){
+    const me = p.approvers.find(a=>a.name===SESSION_USER.name);
+    if(me && me.decision==='pending'){
+      const ap = document.createElement('button'); ap.className='btn green small'; ap.textContent='✓ تأیید';
+      ap.onclick=()=>decide(p.id, 'approve');
+      const rj = document.createElement('button'); rj.className='btn danger small'; rj.textContent='✕ رد';
+      rj.onclick=()=>decide(p.id, 'reject');
+      const cl = document.createElement('button'); cl.className='btn secondary small'; cl.textContent='👁 چک‌لیست';
+      cl.onclick=()=>showChecklist(p);
+      actions.appendChild(ap); actions.appendChild(rj); actions.appendChild(cl);
+    } else if(me){
+      const tag = document.createElement('span'); tag.className='pill';
+      tag.textContent = me.decision==='approve'?'شما تأیید کرده‌اید':'شما رد کرده‌اید';
+      actions.appendChild(tag);
+    }
+  }
+
+  if(mode!=='approve'){
+    const cl = document.createElement('button'); cl.className='btn secondary small'; cl.textContent='👁 چک‌لیست';
+    cl.onclick=()=>showChecklist(p);
+    actions.appendChild(cl);
+  }
+
+  if(p.status==='approved' && p.requester===SESSION_USER.name){
+    const fin = document.createElement('button'); fin.className='btn small'; fin.textContent='📝 اتمام کار';
+    fin.onclick=()=>showCompletion(p);
+    actions.appendChild(fin);
+  }
+
+  if(p.status==='done' && p.completion){
+    const info = document.createElement('div'); info.className='pill';
+    info.textContent = `اتمام کار: ${timeAgo(p.completion.ts)}`;
+    actions.appendChild(info);
+  }
+
+  const dl = document.createElement('button'); dl.className='btn gold small'; dl.textContent='⬇ دانلود';
+  dl.onclick=()=>downloadPermit(p);
+  actions.appendChild(dl);
+
+  if(actions.children.length) el.appendChild(actions);
+  return el;
+}
+
+async function decide(permitId, decision){
+  const p = DB.permits.find(x=>x.id===permitId);
+  const me = p.approvers.find(a=>a.name===SESSION_USER.name);
+  me.decision = decision; me.ts = now();
+
+  if(decision==='reject'){
+    p.status='rejected';
+    notify(p.requester, `مجوز ${p.typeName} رد شد`, `${SESSION_USER.name} درخواست شما برای «${p.location}» را رد کرد.`, p.id);
+  } else {
+    const yes = p.approvers.filter(a=>a.decision==='approve').length;
+    notify(p.requester, `یک تأیید جدید روی مجوز ${p.typeName}`, `${SESSION_USER.name} مجوز «${p.location}» را تأیید کرد (${yes}/${p.requiredApprovals}).`, p.id);
+    if(yes >= p.requiredApprovals){
+      p.status='approved';
+      notify(p.requester, `مجوز ${p.typeName} تأیید نهایی شد ✅`, `تعداد تأییدهای لازم برای «${p.location}» تکمیل شد. کار می‌تواند شروع شود.`, p.id);
+    }
+  }
+  saveDB();
+  TOAST = decision==='approve'?'تأیید شما ثبت شد ✅':'رد شما ثبت شد';
+  render();
+}
+
+function showChecklist(p){
+  const bg = document.createElement('div'); bg.className='modal-bg';
+  bg.onclick=(e)=>{if(e.target===bg) bg.remove();};
+  const m = document.createElement('div'); m.className='modal';
+  m.innerHTML = `<p class="section-title">چک‌لیست — ${p.typeName} (${p.permitNo})</p>`;
+  let lastSection = null;
+  p.checklist.forEach(c=>{
+    if(c.section!==lastSection){
+      const h = document.createElement('div'); h.style.cssText='font-size:11.5px;font-weight:700;color:var(--blue);margin:12px 0 6px;';
+      h.textContent = c.section;
+      m.appendChild(h);
+      lastSection = c.section;
+    }
+    const row = document.createElement('div'); row.className='chk-item';
+    row.innerHTML = `<input type="checkbox" disabled ${c.checked?'checked':''}><span>${c.label}</span>`;
+    m.appendChild(row);
+  });
+  const close = document.createElement('button'); close.className='btn secondary block'; close.style.marginTop='16px'; close.textContent='بستن';
+  close.onclick=()=>bg.remove();
+  m.appendChild(close);
+  bg.appendChild(m);
+  document.body.appendChild(bg);
+}
+
+function showCompletion(p){
+  const bg = document.createElement('div'); bg.className='modal-bg';
+  bg.onclick=(e)=>{if(e.target===bg) bg.remove();};
+  const m = document.createElement('div'); m.className='modal';
+  m.innerHTML = `<p class="section-title">فرم اتمام کار — ${p.typeName}</p>`;
+  const type = PERMIT_TYPES.find(t=>t.id===p.type);
+  const compState = (type.completionChecklist||[]).map(()=>false);
+  if(type.completionChecklist && type.completionChecklist.length){
+    type.completionChecklist.forEach((item,i)=>{
+      const row = document.createElement('label'); row.className='chk-item';
+      row.innerHTML = `<input type="checkbox"><span>${item}</span>`;
+      row.querySelector('input').onchange=(e)=>{compState[i]=e.target.checked;};
+      m.appendChild(row);
+    });
+  }
+  const noteLabel = document.createElement('label'); noteLabel.style.marginTop='14px'; noteLabel.textContent = 'یادداشت تکمیلی';
+  m.appendChild(noteLabel);
+  const note = document.createElement('textarea'); note.placeholder='مثلاً: تمام نفوذها مهر و موم شد، ضایعات جمع‌آوری شد، محل تمیز تحویل داده شد...';
+  m.appendChild(note);
+  const actions = document.createElement('div'); actions.className='actions'; actions.style.marginTop='14px';
+  const cancel = document.createElement('button'); cancel.className='btn secondary'; cancel.textContent='انصراف';
+  cancel.onclick=()=>bg.remove();
+  const confirm = document.createElement('button'); confirm.className='btn green'; confirm.textContent='تأیید اتمام و بستن مجوز';
+  confirm.onclick=async ()=>{
+    p.status='done';
+    p.completion={note: note.value.trim()||'بدون یادداشت', ts: now(), by: SESSION_USER.name, checklist: (type.completionChecklist||[]).map((item,i)=>({label:item, checked:compState[i]}))};
+    p.approvers.forEach(a=> notify(a.name, `کار «${p.location}» به پایان رسید`, `${SESSION_USER.name} اتمام کار را ثبت کرد و مجوز ${p.typeName} بسته شد.`, p.id));
+    saveDB();
+    bg.remove(); TOAST='مجوز با موفقیت بسته شد 🎉'; render();
+  };
+  actions.appendChild(cancel); actions.appendChild(confirm);
+  m.appendChild(actions);
+  bg.appendChild(m);
+  document.body.appendChild(bg);
+}
+
+/* ================= DOWNLOAD / PRINT ================= */
+function downloadPermit(p){
+  const sheet = document.getElementById('print-sheet');
+  const statusLabel = {pending:'در انتظار تأیید', approved:'تأیید شده', rejected:'رد شده', done:'تکمیل شده'}[p.status];
+  const approverRows = p.approvers.map(a=>`
+    <tr>
+      <td>${a.name}</td>
+      <td>${a.decision==='approve'?'تأیید ✓':a.decision==='reject'?'رد ✕':'در انتظار'}</td>
+      <td>${a.ts? new Date(a.ts).toLocaleString('fa-IR') : '-'}</td>
+    </tr>`).join('');
+
+  let extraFieldsRows = '';
+  const type = PERMIT_TYPES.find(t=>t.id===p.type);
+  type.fields.forEach(f=>{
+    const v = (p.fieldValues && p.fieldValues[f.key]) || '-';
+    extraFieldsRows += `<tr><th>${f.label}</th><td colspan="3">${v}</td></tr>`;
+  });
+  if(p.taskTypesSel && p.taskTypesSel.length){
+    extraFieldsRows += `<tr><th>نوع فعالیت</th><td colspan="3">${p.taskTypesSel.join('، ')}</td></tr>`;
+  }
+
+  let checklistBySection = '';
+  let lastSection=null, rows='';
+  p.checklist.forEach(c=>{
+    if(c.section!==lastSection){
+      if(rows) checklistBySection += `<table><tr><th colspan="2">${lastSection}</th></tr>${rows}</table>`;
+      rows=''; lastSection=c.section;
+    }
+    rows += `<tr><td>${c.label}</td><td style="width:70px;text-align:center">${c.checked?'✓':'—'}</td></tr>`;
+  });
+  if(rows) checklistBySection += `<table><tr><th colspan="2">${lastSection}</th></tr>${rows}</table>`;
+
+  sheet.innerHTML = `
+    <div class="ps-header">
+      <img src="${LOGO_BASPAR}">
+      <div style="text-align:center;">
+        <h2 style="margin:0;">مجوز ایمنی کار — ${p.typeName}</h2>
+        <div style="font-size:12px;color:#555;">شماره مجوز: ${p.permitNo||''}</div>
+      </div>
+      <img src="${LOGO_HSE}">
+    </div>
+    <table>
+      <tr><th>محل کار</th><td>${p.location}</td><th>پیمانکار</th><td>${p.contractor||'-'}</td></tr>
+      <tr><th>درخواست‌دهنده</th><td>${p.requester}</td><th>تاریخ صدور</th><td>${new Date(p.createdAt).toLocaleString('fa-IR')}</td></tr>
+      <tr><th>وضعیت</th><td colspan="3">${statusLabel}</td></tr>
+      <tr><th>شرح کار</th><td colspan="3">${p.description}</td></tr>
+      ${extraFieldsRows}
+    </table>
+    <h3 style="color:#0a2e57;font-size:14px;margin-top:18px;">چک‌لیست ایمنی</h3>
+    ${checklistBySection}
+    <h3 style="color:#0a2e57;font-size:14px;margin-top:18px;">تأییدکنندگان</h3>
+    <table><tr><th>نام</th><th>تصمیم</th><th>تاریخ/زمان</th></tr>${approverRows}</table>
+    ${p.completion?`<h3 style="color:#0a2e57;font-size:14px;margin-top:18px;">اتمام کار</h3>
+      <table><tr><th>یادداشت</th><td>${p.completion.note}</td></tr><tr><th>توسط</th><td>${p.completion.by}</td></tr><tr><th>تاریخ</th><td>${new Date(p.completion.ts).toLocaleString('fa-IR')}</td></tr></table>`:''}
+    <div class="sign-row">
+      <div class="sign-box">امضای صادرکننده مجوز</div>
+      <div class="sign-box">امضای دریافت‌کننده مجوز</div>
+    </div>
+  `;
+  window.print();
+}
+
+function buildList(mode){
+  const wrap = document.createElement('div');
+
+  // refresh button at top for approve/all tabs
+  if(mode==='approve' || mode==='all'){
+    const row = document.createElement('div');
+    row.style.cssText='display:flex;justify-content:flex-end;padding:4px 2px 8px;';
+    const btn = document.createElement('button'); btn.className='btn ghost';
+    btn.style.cssText='font-size:11.5px;padding:5px 14px;';
+    btn.textContent='↻ بروزرسانی از سرور';
+    btn.onclick=async()=>{
+      btn.disabled=true; btn.textContent='در حال دریافت...';
+      await pullFromCloud();
+      btn.disabled=false; btn.textContent='↻ بروزرسانی از سرور';
+    };
+    row.appendChild(btn); wrap.appendChild(row);
+  }
+
+  let list = DB.permits;
+  if(mode==='mine') list = list.filter(p=>p.requester===SESSION_USER.name);
+  if(mode==='approve') list = list.filter(p=>p.approvers.some(a=>a.name===SESSION_USER.name));
+
+  if(list.length===0){
+    const e = document.createElement('div'); e.className='card empty';
+    e.innerHTML = `<div class="e-icon">📭</div>چیزی برای نمایش وجود ندارد.`;
+    wrap.appendChild(e);
+    return wrap;
+  }
+  list.forEach(p=>wrap.appendChild(buildPermitCard(p, mode)));
+  return wrap;
+}
+
+function buildNotifications(){
+  const wrap = document.createElement('div');
+
+  const granted = typeof Notification!=='undefined' && Notification.permission==='granted';
+  const denied = typeof Notification!=='undefined' && Notification.permission==='denied';
+  const status = document.createElement('div'); status.className='push-status';
+  status.innerHTML = `<span class="dot${granted?'':' off'}"></span>` +
+    (granted ? 'نوتیفیکیشن روی این دستگاه فعال است'
+      : denied ? 'نوتیفیکیشن مسدود شده — از تنظیمات مرورگر فعالش کنید'
+      : 'نوتیفیکیشن روی این دستگاه فعال نیست');
+  wrap.appendChild(status);
+
+  const card = document.createElement('div'); card.className='card';
+  const mine = DB.notifications.filter(n=>n.to===SESSION_USER.name);
+  if(mine.length===0){
+    card.innerHTML += `<div class="empty"><div class="e-icon">🔕</div>اعلانی ندارید.</div>`;
+  } else {
+    mine.forEach(n=>{
+      const row = document.createElement('div'); row.className='notif'+(n.read?' read':'');
+      row.innerHTML = `<div class="dot"></div><div style="flex:1"><b>${n.title}</b><p>${n.body}</p></div><time>${timeAgo(n.ts)}</time>`;
+      row.onclick=async ()=>{ n.read=true; saveDB(); render(); };
+      card.appendChild(row);
+    });
+  }
+  wrap.appendChild(card);
+  return wrap;
+}
+
+(async function init(){
+  try{
+    const params = new URLSearchParams(location.search);
+    if(params.get('tab')==='notif') TAB='notif';
+  }catch(e){}
+  registerSW(); // نصب PWA + سرویس‌ورکر برای نمایش نوتیفیکیشن سیستمی (در صورت پشتیبانی مرورگر)
+  await loadDB();
+  render();
+  startRealtimeSync();
+})();
+</script>
+</body>
+</html>
